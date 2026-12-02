@@ -12,6 +12,27 @@ use crate::prelude::*;
 /// However, that parameter can be a tuple of parameters.
 ///
 /// # Example
+/// ```
+/// use bevy::prelude::*;
+/// use bevy_pipe_affect::prelude::*;
+///
+/// #[derive(Copy, Clone, Debug, Default, PartialEq, Eq, Component)]
+/// # #[derive(proptest_derive::Arbitrary)]
+/// struct Player;
+///
+/// #[derive(Copy, Clone, Debug, Default, PartialEq, Eq, Resource)]
+/// # #[derive(proptest_derive::Arbitrary)]
+/// struct TurnsRemaining(u32);
+///
+/// fn despawn_players(players: Query<Entity, With<Player>>) -> Vec<EntityCommandDespawn> {
+///     players.iter().map(entity_command_despawn).collect()
+/// }
+///
+/// fn game_over(turns_remaining: Res<TurnsRemaining>) -> Option<RunFnSystem<Query<'static, 'static,
+/// Entity, With<Player>>, Vec<EntityCommandDespawn>>> {
+///     (turns_remaining.0 == 0).then_some(run_fn_system(despawn_players))
+/// }
+/// ```
 #[derive(derive_more::Debug)]
 pub struct RunFnSystem<P, E>
 where
