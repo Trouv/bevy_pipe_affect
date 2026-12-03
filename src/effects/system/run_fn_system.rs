@@ -11,6 +11,14 @@ use crate::prelude::*;
 /// The system must be a function system with only one parameter.
 /// However, that parameter can be a tuple of parameters.
 ///
+/// # Contrast with bevy one-shot systems
+/// Systems having systems as a side-effect may sound similar to bevy one-shot systems.
+/// However, the system in `RunFnSystem` is ran when the effect is applied (in the `affect` system),
+/// and doesn't need exclusive access in the world.
+/// In contrast, bevy one-shot systems...
+/// - ran with `World::run_system_cached` require that system has access to the entire world.
+/// - ran with `Commands::run_system_cached` aren't run until the next `ApplyDeferred`.
+///
 /// # Example
 /// ```
 /// use bevy::prelude::*;
