@@ -32,7 +32,7 @@ use crate::prelude::*;
 /// # #[derive(proptest_derive::Arbitrary)]
 /// struct TurnsRemaining(u8);
 ///
-/// /// Pure occasional system used as a `RunFnSystem` effect in `game_over_pure`.
+/// /// Pure system ran conditionally as a `RunFnSystem` effect in `game_over_pure`.
 /// fn despawn_players_pure(players: Query<Entity, With<Player>>) -> Vec<EntityCommandDespawn> {
 ///     players.iter().map(entity_command_despawn).collect()
 /// }
@@ -43,7 +43,7 @@ use crate::prelude::*;
 ///     (turns_remaining.0 == 0).then_some(run_fn_system(despawn_players_pure))
 /// }
 ///
-/// /// Impure occasional function used in `game_over_impure`
+/// /// Impure function used conditionally in `game_over_impure`
 /// fn despawn_players_impure(players: Query<Entity, With<Player>>, mut commands: Commands) {
 ///     for player_entity in players {
 ///         commands.entity(player_entity).despawn()
