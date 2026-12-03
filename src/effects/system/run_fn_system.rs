@@ -30,15 +30,32 @@ use crate::prelude::*;
 ///
 /// #[derive(Copy, Clone, Debug, Default, PartialEq, Eq, Resource)]
 /// # #[derive(proptest_derive::Arbitrary)]
-/// struct TurnsRemaining(u32);
+/// struct TurnsRemaining(u8);
 ///
-/// fn despawn_players(players: Query<Entity, With<Player>>) -> Vec<EntityCommandDespawn> {
+/// /// Pure occasional system used as a `RunFnSystem` effect in `game_over_pure`.
+/// fn despawn_players_pure(players: Query<Entity, With<Player>>) -> Vec<EntityCommandDespawn> {
 ///     players.iter().map(entity_command_despawn).collect()
 /// }
 ///
-/// fn game_over(turns_remaining: Res<TurnsRemaining>) -> Option<RunFnSystem<Query<'static, 'static,
+/// /// Pure system using effects
+/// fn game_over_pure(turns_remaining: Res<TurnsRemaining>) -> Option<RunFnSystem<Query<'static, 'static,
 /// Entity, With<Player>>, Vec<EntityCommandDespawn>>> {
-///     (turns_remaining.0 == 0).then_some(run_fn_system(despawn_players))
+///     (turns_remaining.0 == 0).then_some(run_fn_system(despawn_players_pure))
+/// }
+///
+/// /// Impure occasional function used in `game_over_impure`
+/// fn despawn_players_impure(players: Query<Entity, With<Player>>, mut commands: Commands) {
+///     for player_entity in players {
+///         commands.entity(player_entity).despawn()
+///     }
+/// }
+///
+/// /// Equivalent impure system
+/// fn game_over_impure(turns_remaining: Res<TurnsRemaining>, players: Query<Entity, With<Player>>,
+/// mut commands: Commands) {
+///     if turns_remaining.0 == 0 {
+///         despawn_players_impure(players, commands);
+///     }
 /// }
 /// ```
 #[derive(derive_more::Debug)]
