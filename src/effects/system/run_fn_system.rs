@@ -57,6 +57,62 @@ use crate::prelude::*;
 ///         despawn_players_impure(players, commands);
 ///     }
 /// }
+/// #
+/// # use proptest::prelude::*;
+/// #
+/// # fn app_setup(
+/// #     component_table: Vec<Option<Player>>,
+/// #     starting_turns: u8,
+/// #     mut turns_spent_per_update: Vec<u8>,
+/// # ) -> App {
+/// #     let mut app = App::new();
+/// #     app
+/// #         .insert_resource(TurnsRemaining(starting_turns));
+/// #
+/// #      component_table
+/// #         .into_iter()
+/// #         .for_each(|player| {
+/// #             let mut entity = app.world_mut().spawn_empty();
+/// #             if let Some(player) = player {
+/// #                 entity.insert(player);
+/// #             }
+/// #         });
+/// #
+/// #     app.add_systems(
+/// #         PreUpdate,
+/// #         (move || {
+/// #             turns_spent_per_update.pop().map(move |turns_spent| {
+/// #                 res_set_with(move |turns_remaining: &TurnsRemaining|
+/// TurnsRemaining(turns_remaining.0.saturating_sub(turns_spent)))
+/// #             })
+/// #         })
+/// #         .pipe(affect),
+/// #     );
+/// #
+/// #     app
+/// # }
+/// #
+/// # fn test_state(world: &mut World) -> Vec<(Entity, Option<&Player>)> {
+/// #     let mut query = world.query::<(Entity, Option<&Player>)>();
+/// #     query.iter(world).collect()
+/// # }
+/// #
+/// # proptest! {
+/// #     fn main(component_table in proptest::collection::vec(any::<Option<Player>>(), 1..64), starting_turns: u8, turns_spent_per_update: Vec<u8>) {
+/// #         let mut pure_app = app_setup(component_table.clone(), starting_turns,
+/// turns_spent_per_update.clone());
+/// #         pure_app.add_systems(Update, game_over_pure.pipe(affect));
+/// #
+/// #         let mut impure_app = app_setup(component_table.clone(), starting_turns, turns_spent_per_update.clone());
+/// #         impure_app.add_systems(Update, game_over_impure);
+/// #
+/// #         for _ in 0..turns_spent_per_update.len() + 1 {
+/// #             prop_assert_eq!(test_state(pure_app.world_mut()), test_state(impure_app.world_mut()));
+/// #             pure_app.update();
+/// #             impure_app.update();
+/// #         }
+/// #     }
+/// # }
 /// ```
 #[derive(derive_more::Debug)]
 pub struct RunFnSystem<P, E>
