@@ -3,6 +3,10 @@ use bevy::prelude::*;
 
 use crate::prelude::*;
 
+/// Type alias for the single-parameter, effect-producing, no-input system in [`RunFnSystem`].
+pub type BoxedRunFnSystemSystem<P, E> =
+    Box<dyn SystemParamFunction<fn(P) -> E, In = (), Param = (P,), Out = E>>;
+
 /// [`Effect`] that runs an effect-producing function system and causes its effect.
 ///
 /// Especially useful for accessing system parameters while returning effects in closures, like when
@@ -134,7 +138,7 @@ where
 {
     /// The system that may cause another effect.
     #[debug("{0} -> {1}", std::any::type_name::<P>(), std::any::type_name::<E>())]
-    pub system: Box<dyn SystemParamFunction<fn(P) -> E, In = (), Param = (P,), Out = E>>,
+    pub system: BoxedRunFnSystemSystem<P, E>,
 }
 
 /// Construct a new [`RunFnSystem`] [`Effect`].
