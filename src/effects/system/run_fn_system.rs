@@ -38,8 +38,9 @@ use crate::prelude::*;
 /// }
 ///
 /// /// Pure system using effects
-/// fn game_over_pure(turns_remaining: Res<TurnsRemaining>) -> Option<RunFnSystem<Query<'static, 'static,
-/// Entity, With<Player>>, Vec<EntityCommandDespawn>>> {
+/// fn game_over_pure(
+///     turns_remaining: Res<TurnsRemaining>,
+/// ) -> Option<RunFnSystem<Query<'static, 'static, Entity, With<Player>>, Vec<EntityCommandDespawn>>> {
 ///     (turns_remaining.0 == 0).then_some(run_fn_system(despawn_players_pure))
 /// }
 ///
@@ -51,8 +52,11 @@ use crate::prelude::*;
 /// }
 ///
 /// /// Equivalent impure system
-/// fn game_over_impure(turns_remaining: Res<TurnsRemaining>, players: Query<Entity, With<Player>>,
-/// mut commands: Commands) {
+/// fn game_over_impure(
+///     turns_remaining: Res<TurnsRemaining>,
+///     players: Query<Entity, With<Player>>,
+///     mut commands: Commands,
+/// ) {
 ///     if turns_remaining.0 == 0 {
 ///         despawn_players_impure(players, commands);
 ///     }
@@ -66,24 +70,22 @@ use crate::prelude::*;
 /// #     mut turns_spent_per_update: Vec<u8>,
 /// # ) -> App {
 /// #     let mut app = App::new();
-/// #     app
-/// #         .insert_resource(TurnsRemaining(starting_turns));
+/// #     app.insert_resource(TurnsRemaining(starting_turns));
 /// #
-/// #      component_table
-/// #         .into_iter()
-/// #         .for_each(|player| {
-/// #             let mut entity = app.world_mut().spawn_empty();
-/// #             if let Some(player) = player {
-/// #                 entity.insert(player);
-/// #             }
-/// #         });
+/// #     component_table.into_iter().for_each(|player| {
+/// #         let mut entity = app.world_mut().spawn_empty();
+/// #         if let Some(player) = player {
+/// #             entity.insert(player);
+/// #         }
+/// #     });
 /// #
 /// #     app.add_systems(
 /// #         PreUpdate,
 /// #         (move || {
 /// #             turns_spent_per_update.pop().map(move |turns_spent| {
-/// #                 res_set_with(move |turns_remaining: &TurnsRemaining|
-/// TurnsRemaining(turns_remaining.0.saturating_sub(turns_spent)))
+/// #                 res_set_with(move |turns_remaining: &TurnsRemaining| {
+/// #                     TurnsRemaining(turns_remaining.0.saturating_sub(turns_spent))
+/// #                 })
 /// #             })
 /// #         })
 /// #         .pipe(affect),
@@ -98,9 +100,12 @@ use crate::prelude::*;
 /// # }
 /// #
 /// # proptest! {
-/// #     fn main(component_table in proptest::collection::vec(any::<Option<Player>>(), 1..64), starting_turns: u8, turns_spent_per_update: Vec<u8>) {
-/// #         let mut pure_app = app_setup(component_table.clone(), starting_turns,
-/// turns_spent_per_update.clone());
+/// #     fn main(
+/// #         component_table in proptest::collection::vec(any::<Option<Player>>(), 1..64),
+/// #         starting_turns: u8,
+/// #         turns_spent_per_update: Vec<u8>)
+/// #     {
+/// #         let mut pure_app = app_setup(component_table.clone(), starting_turns, turns_spent_per_update.clone());
 /// #         pure_app.add_systems(Update, game_over_pure.pipe(affect));
 /// #
 /// #         let mut impure_app = app_setup(component_table.clone(), starting_turns, turns_spent_per_update.clone());
