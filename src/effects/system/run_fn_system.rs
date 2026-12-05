@@ -5,6 +5,13 @@ use crate::prelude::*;
 
 /// [`Effect`] that runs an effect-producing function system and causes its effect.
 ///
+/// Especially useful for accessing system parameters while returning effects in closures, like when
+/// using [`QueryMapAnd`] or [`MessagesReadAnd`].
+/// Without [`RunFnSystem`], you need them as system parameters on your "outer" system (outside of
+/// the closure), and potentially need to clone the data for the closure to capture it safely.
+/// With [`RunFnSystem`], the system parameter is only accessed within the closure, and does not
+/// need to be captured.
+///
 /// Can be constructed with [`run_fn_system`].
 ///
 /// # Limitations
