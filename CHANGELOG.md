@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/Trouv/bevy_pipe_affect/compare/v0.5.0...v0.6.0) (2026-12-06)
+
+
+### Features
+
+* add RunFnSystem effect ([#185](https://github.com/Trouv/bevy_pipe_affect/issues/185)) ([07e8a3a](https://github.com/Trouv/bevy_pipe_affect/commit/07e8a3a205da5d9b6baf7d82f54b154f6a6f39a1))
+
 ## [0.5.0](https://github.com/Trouv/bevy_pipe_affect/compare/v0.4.0...v0.5.0) (2026-10-17)
 
 
